@@ -1,0 +1,32 @@
+World Bank WDI and IMF arrangements | PAK BGD IND LKA EGY NGA KEN GHA ZMB
+Programmes often follow crises. These associations do not establish causality.
+National poverty surveys are sparse. Only observed values enter, with no gap filling.
+OLS with country and year effects. Estimates in percentage points.
+SE clustered by country. Two-sided t tests (G countries minus one df).
+Few clusters make inference uncertain. Significance at 5%, unadjusted.
+
+Programme in force at t and outcomes at t or t+1
+Outcome and timing                Estimate        SE          p    N   G
+gdp_pc_growth t+0                   0.4069    0.5423    0.47449  584   9  not significant
+gdp_pc_growth t+1                   1.0479    0.6369    0.13853  584   9  not significant
+inflation t+0                      -5.2317    4.4678     0.2753  536   9  not significant
+inflation t+1                      -5.0953    4.6429    0.30438  530   9  not significant
+debt_service_pct_gdp t+0            0.5597    0.3743    0.17324  502   9  not significant
+debt_service_pct_gdp t+1           -0.2173    0.6038    0.72824  502   9  not significant
+poverty_national_pct t+0           -5.9458    5.6601     0.3242   42   9  not significant
+poverty_national_pct t+1           -3.6772    6.0356    0.55926   42   9  not significant
+
+Approval-year event study | same columns | t-1 is the reference.
+Joint indicators for each offset allow overlapping approval windows.
+gdp_pc_growth t-3                  -0.5889    0.6344    0.38041  584   9  not significant
+gdp_pc_growth t-2                   0.0322    0.4339    0.94261  584   9  not significant
+gdp_pc_growth t+0                  -0.0741    0.2907     0.8051  584   9  not significant
+gdp_pc_growth t+1                   0.5483    0.3882    0.19553  584   9  not significant
+gdp_pc_growth t+2                   0.8409    0.3301   0.034298  584   9  significant
+gdp_pc_growth t+3                   0.4061    0.3557    0.28666  584   9  not significant
+inflation t-3                       4.4589    2.9828     0.1733  536   9  not significant
+inflation t-2                       1.6972    2.0580    0.43345  536   9  not significant
+inflation t+0                      -0.8744    1.4860    0.57245  536   9  not significant
+inflation t+1                      -2.1094    1.4506    0.18397  536   9  not significant
+inflation t+2                      -2.2413    1.5124    0.17663  536   9  not significant
+inflation t+3                      -1.9184    2.4677    0.45929  536   9  not significant
