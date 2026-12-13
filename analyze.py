@@ -2,47 +2,50 @@ import sys
 C=(sys.argv[1] if len(sys.argv)>1 else "PAK").upper()
 import pandas as pd, numpy as np
 from scipy import stats
+from programme import programme_flag
 d=pd.read_csv(f"data/{C}_wdi_1960_2025.csv",index_col="year")
 d["ext_debt_gdp"]=d.ext_debt_usd/d.gdp_usd*100
 d["imf_gdp"]=d.imf_credit_usd/d.gdp_usd*100
 d["debt_serv_gdp"]=d.ext_debt_service_usd/d.gdp_usd*100
 d["imf_change"]=d.imf_credit_usd.diff()
 d["imf_draw"]=d.imf_change>0            # IMF credit rising = net drawing year
-d["mort_chg_pct"]=d.child_mortality_per1000.pct_change()*100
+d["programme_in_force"], label = programme_flag(C, d.imf_draw)
+d["programme_source"] = label
+d["mort_chg_pct"]=d.child_mortality_per1000.pct_change(fill_method=None)*100
 d["life_gain"]=d.life_expectancy.diff()
 d.to_csv(f"data/{C}_enriched.csv")
-pd.set_option("display.width",200); pd.set_option("display.float_format","{:.2f}".format)
+pd.set_option("display.max_columns",None); pd.set_option("display.width",200); pd.set_option("display.float_format","{:.2f}".format)
 
 print("=== A. BY DECADE ===")
 d["decade"]=(d.index//10*10).astype(str)+"s"
 g=d.groupby("decade").agg(gdp_pc_growth=("gdp_pc_growth","mean"),inflation=("inflation","mean"),
  child_mort_end=("child_mortality_per1000","last"),life_exp_end=("life_expectancy","last"),
  ext_debt_gdp=("ext_debt_gdp","mean"),debt_serv_gdp=("debt_serv_gdp","mean"),imf_gdp=("imf_gdp","mean"))
-print(g)
+print(g.reset_index().to_string(index=False))
 
-print("\n=== B. IMF NET-DRAWING YEARS vs OTHER YEARS (1971-2025) ===")
+print(f"\n=== B. {label} vs OTHER YEARS (1971-2025) ===")
 x=d.loc[1971:2025]
 cols=["gdp_pc_growth","inflation","priv_cons_pc_growth","mort_chg_pct","life_gain"]
 rows=[]
 for c in cols:
-    a=x.loc[x.imf_draw,c].dropna(); b=x.loc[~x.imf_draw,c].dropna()
+    a=x.loc[x.programme_in_force,c].dropna(); b=x.loc[~x.programme_in_force,c].dropna()
     p=stats.mannwhitneyu(a,b).pvalue if len(a)>3 and len(b)>3 else np.nan
     rows.append((c,len(a),a.mean(),len(b),b.mean(),p))
-print(pd.DataFrame(rows,columns=["metric","n_draw","mean_draw","n_other","mean_other","MWU_p"]))
-print("draw years:",int(x.imf_draw.sum()),"of",len(x))
+print(pd.DataFrame(rows,columns=["metric","n_yes","mean_yes","n_other","mean_other","MWU_p"]))
+print("years flagged:",int(x.programme_in_force.sum()),"of",len(x))
 
-print("\n=== C. NEXT-YEAR EFFECT: IMF drawing in year t -> outcomes in t+1 ===")
+print(f"\n=== C. Outcomes in t+1 grouped by year t ({label}) ===")
 y=d.copy()
 for c in ["gdp_pc_growth","inflation","priv_cons_pc_growth"]:
     y[c+"_next"]=y[c].shift(-1)
 x=y.loc[1971:2024]
 for c in ["gdp_pc_growth_next","inflation_next","priv_cons_pc_growth_next"]:
-    a=x.loc[x.imf_draw,c].dropna(); b=x.loc[~x.imf_draw,c].dropna()
-    print(f"{c:28s} after-draw {a.mean():6.2f} (n={len(a)})  after-other {b.mean():6.2f} (n={len(b)})  p={stats.mannwhitneyu(a,b).pvalue:.3f}")
+    a=x.loc[x.programme_in_force,c].dropna(); b=x.loc[~x.programme_in_force,c].dropna()
+    print(f"{c:28s} after-yes {a.mean():6.2f} (n={len(a)})  after-other {b.mean():6.2f} (n={len(b)})  p={stats.mannwhitneyu(a,b).pvalue:.3f}")
 
 print("\n=== D. POVERTY OBSERVATIONS (sparse) with IMF credit/GDP, inflation ===")
 print(d.loc[d.poverty_national_pct.notna()|d.poverty_intl_line_pct.notna(),
-  ["poverty_national_pct","poverty_intl_line_pct","gini","imf_gdp","inflation","gdp_pc_growth","debt_serv_gdp"]])
+  ["programme_in_force","poverty_national_pct","poverty_intl_line_pct","gini","imf_gdp","inflation","gdp_pc_growth","debt_serv_gdp"]].reset_index().to_string(index=False))
 
 print("\n=== E. CORRELATIONS (Spearman, 1971-2024) ===")
 z=d.loc[1971:2024,["child_mortality_per1000","life_expectancy","gdp_pc_growth","inflation","imf_gdp","ext_debt_gdp","debt_serv_gdp"]]
