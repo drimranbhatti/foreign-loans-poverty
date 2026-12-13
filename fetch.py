@@ -22,6 +22,8 @@ for code,name in IND.items():
         r=requests.get(f"https://api.worldbank.org/v2/country/{C}/indicator/{code}",params={"format":"json","per_page":100,"date":"1960:2025"},timeout=90); r.raise_for_status(); j=r.json(); break
       except Exception as e:
         print('retry',code,e.__class__.__name__)
+        if _try == 3:
+            raise
     rows=j[1] if len(j)>1 and j[1] else []
     s=pd.Series({int(x["date"]):x["value"] for x in rows if x["value"] is not None},name=name)
     frames[name]=s

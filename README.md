@@ -50,3 +50,45 @@ argues that spending cuts during crises can put poorer households at risk.
 [The IMF](https://www.imf.org/en/about/factsheets/imf-lending) argues that
 financing gives countries time to adjust and avoid more abrupt cuts.
 These descriptive comparisons cannot distinguish those mechanisms.
+
+## Peer panel
+
+Run from the repository root. The committed [World Bank WDI](https://databank.worldbank.org/source/world-development-indicators)
+files and [IMF history](data/imf_arrangements.csv) suffice for an offline run.
+
+```bash
+python -m pip install pandas requests beautifulsoup4 statsmodels matplotlib pytest
+# Optional WDI refresh
+for c in PAK BGD IND LKA EGY NGA KEN GHA ZMB; do python fetch.py "$c" || exit 1; done
+python panel.py
+python -m pytest -q
+```
+
+[Regression table](results/panel_results.txt) · [Growth](charts/panel_gdp_pc_growth.png) · [Inflation](charts/panel_inflation.png)
+
+Each country-year counts once. Any overlap from approval through expiry counts
+as in force. Separate OLS models relate that flag to outcomes in the same
+or following calendar year, with country and year fixed effects. Outcomes
+are real GDP per capita growth, CPI inflation, external debt service divided
+by GDP (both in current US dollars, expressed as a percentage), and the
+national poverty headcount rate. Estimates are in percentage points.
+
+Each distinct approval year is a start, including renewals. The event models
+jointly fit indicators from three years before through three years after
+approval, retaining years outside the window. Overlapping windows contribute
+additively. Including the sum of all indicators alongside all except year −1
+makes each reported coefficient a difference from the year before approval.
+
+None of the in-force estimates are significant at 5%. Only growth two years
+after approval clears that threshold among the event contrasts. Tests use
+country-clustered standard errors and a t distribution with one fewer degree
+of freedom than countries. Few clusters and multiple unadjusted tests warrant
+caution. National poverty data are sparse, with only 42 observations and six
+residual degrees of freedom per model. National thresholds differ and gaps
+are left missing. Programmes often follow crises, so these associations cannot
+separate policy from crisis severity or recovery.
+
+[Oxfam](https://www.oxfam.org/en/press-releases/imf-paves-way-new-era-austerity-post-covid-19)
+warns that fiscal cuts can weaken essential services during crises.
+[The IMF](https://www.imf.org/en/about/factsheets/imf-lending) argues that
+financing can protect households by allowing more gradual adjustment.
